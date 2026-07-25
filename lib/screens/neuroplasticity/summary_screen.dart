@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:okami/widgets/app_widgets.dart';
 
 class SummaryScreen extends StatelessWidget {
   //Recibir datos de la sesion terminada
@@ -59,24 +60,21 @@ class SummaryScreen extends StatelessWidget {
                   child: Column(
                     children: [
 
-                      _buildStatRow(
-                        context,
+                      BuildStatRow(
                         icon: Icons.timer_outlined,
                         label: 'Time Planned',
                         value: _formatDuration(plannedSeconds),
                       ),
 
                       const Divider(height: 14),
-                      _buildStatRow(
-                        context,
+                      BuildStatRow(
                         icon: Icons.hourglass_bottom,
                         label: 'Time completed',
                         value: _formatDuration(actualSeconds),
                       ),
 
                       const Divider(height: 24),
-                      _buildStatRow(
-                        context,
+                      BuildStatRow(
                         icon: Icons.timer_outlined,
                         label: 'Total completed',
                         value: '${((actualSeconds / plannedSeconds) * 100).round()}%',
@@ -108,24 +106,4 @@ class SummaryScreen extends StatelessWidget {
       ),
     );
   }
-
-  //Apoyo para el row
-  Widget _buildStatRow(
-    BuildContext context, {
-      required IconData icon,
-      required String label, 
-      required String value,
-    }) {
-      return Row(
-        children: [
-          Icon(icon, size: 20),
-          Text(label, style: Theme.of(context).textTheme.bodyMedium),
-          const Spacer(),
-          Text(
-            value,
-            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
-          ),
-        ],
-      );
-    }
 }
