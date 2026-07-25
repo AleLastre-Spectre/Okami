@@ -2,11 +2,50 @@ import 'package:flutter/material.dart';
 import 'package:okami/models/exercise_model.dart';
 import 'package:okami/providers/active_session_provider.dart';
 import 'package:okami/providers/workout_provider.dart';
+import 'package:okami/screens/body/routine_session_summary.dart';
+import 'package:okami/widgets/app_widgets.dart';
 import 'package:okami/widgets/workout_widgets.dart';
 import 'package:provider/provider.dart';
 
 class ActiveRoutineScreen extends StatelessWidget {                            
   const ActiveRoutineScreen({super.key});
+  
+
+  void _doFinish(BuildContext context) {
+    final active = context.read<ActiveSessionProvider>();
+    final workout = context.read<WorkoutProvider>();
+    final record = active.finish();
+
+    workout.addWorkoutSession(record);
+    Navigator.pushReplacement(context, MaterialPageRoute(
+      builder: (_) => RoutineSessionSummary(record: record)
+    ));
+  }
+
+  void _confirmFinish(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        content: const Text('There are more Exercises left. Finish your Routine'),
+        actions: [
+
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Resume the Routine')
+          ),
+
+          TextButton(
+            onPressed: () {
+              Navigator.pop(dialogContext);
+              _doFinish(context);
+            },
+            child: const Text('End Anyway'),
+          ),
+        ],
+      )
+    );
+
+  }
 
   //Screen
   @override
@@ -19,6 +58,9 @@ class ActiveRoutineScreen extends StatelessWidget {
         .map(workout.exerciseById)
         .whereType<Exercise>()
         .toList();
+
+    final hasPending = session.setsByExercise.values.any((sets) => sets.any((s) => !s.done));
+
 
     return Scaffold(
       body: Column(
@@ -81,7 +123,13 @@ class ActiveRoutineScreen extends StatelessWidget {
             )
           ),
 
-          SizedBox(height: 20)
+          SizedBox(height: 20),
+
+          GradientButton(
+            label: 'End Routine',
+            onPressed: () => hasPending ? _confirmFinish(context) :  _doFinish(context)
+          )
+
         ],
       )
     );
