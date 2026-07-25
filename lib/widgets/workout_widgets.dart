@@ -304,43 +304,54 @@ class SetRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final provider = context.read<ActiveSessionProvider>();
 
-    return Padding(
-      padding:EdgeInsetsGeometry.symmetric(vertical: 8, horizontal: 16),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          
-          Text('${idx + 1}', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900),),
+    return Dismissible(
+      key: ValueKey(set.id),
+      direction: DismissDirection.endToStart,
+      onDismissed: (_) => provider.removeSet(exId, idx),
+      background: Container(
+        alignment: Alignment.centerRight,
+        padding: const EdgeInsets.symmetric(horizontal: 24),
+        color: Theme.of(context).colorScheme.error,
+        child: const Icon(Icons.delete_outline, color: Colors.white,),
+      ),
+      child: Padding(
+        padding:EdgeInsetsGeometry.symmetric(vertical: 8, horizontal: 16),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            
+            Text('${idx + 1}', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900),),
 
-          SizedBox(
-            width: 64,
-            height: 42,
-            child: TextFormField(
-              initialValue: set.reps.toString(),
-              keyboardType: TextInputType.number,
-              textAlign: TextAlign.center,
-              onChanged: (val) => provider.updateReps(exId, idx, int.tryParse(val) ?? 0),
-            ),
-          ),
-
-          if (!bodyweight)
             SizedBox(
-              width: 72,
+              width: 64,
               height: 42,
               child: TextFormField(
-                initialValue: set.weight?.toString() ?? '',
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                initialValue: set.reps.toString(),
+                keyboardType: TextInputType.number,
                 textAlign: TextAlign.center,
-                onChanged: (val) => provider.updateWeight(exId, idx, double.tryParse(val)),
+                onChanged: (val) => provider.updateReps(exId, idx, int.tryParse(val) ?? 0),
               ),
             ),
 
-          Checkbox(
-            value: set.done,
-            onChanged: (val) => provider.toggleSet(exId, idx, val ?? false)
-          )
-        ],
-      ) 
+            if (!bodyweight)
+              SizedBox(
+                width: 72,
+                height: 42,
+                child: TextFormField(
+                  initialValue: set.weight?.toString() ?? '',
+                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  textAlign: TextAlign.center,
+                  onChanged: (val) => provider.updateWeight(exId, idx, double.tryParse(val)),
+                ),
+              ),
+
+            Checkbox(
+              value: set.done,
+              onChanged: (val) => provider.toggleSet(exId, idx, val ?? false)
+            )
+          ],
+        ) 
+      ),
     );
   }
 }

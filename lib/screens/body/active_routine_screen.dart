@@ -63,7 +63,17 @@ class ActiveRoutineScreen extends StatelessWidget {
                           idx: j,
                           exId: ex.id,
                           bodyweight: ex.bodyweight
-                      ),
+                        ),
+
+                        SizedBox(
+                          width: double.infinity,
+                          child: TextButton.icon(
+                            onPressed: () => context.read<ActiveSessionProvider>().addSet(ex.id),
+                            label: const Text('Add Set'),
+                            icon: const Icon(Icons.add),
+                          ),
+                        ),
+
                     ],
                   ),
                 );
